@@ -1,0 +1,49 @@
+---
+// Hero.astro — the main-tab centrepiece (top middle): an animated ASCII neutron
+// spallation scene on a canvas. The shared hero engine handles retina sizing,
+// off-screen / tab-hidden pausing and prefers-reduced-motion (one static frame).
+---
+
+<figure class="hero">
+  <div class="hero-frame">
+    <canvas id="hero-canvas" aria-label="animated ascii rendering of neutron spallation on a spherical target"></canvas>
+  </div>
+</figure>
+
+<style>
+  .hero {
+    margin: 0.2rem 0 2.4rem;
+  }
+  .hero-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    /* feather the edges so the scene dissolves into the page */
+    -webkit-mask-image: radial-gradient(130% 125% at 50% 50%, #000 64%, transparent 100%);
+    mask-image: radial-gradient(130% 125% at 50% 50%, #000 64%, transparent 100%);
+  }
+  canvas {
+    /* absolute + inset locks the canvas to the frame box, so resizing its
+       backing store can never feed back into layout and grow it */
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  @media (max-width: 480px) {
+    .hero-frame {
+      aspect-ratio: 1 / 1;
+    }
+  }
+</style>
+
+<script>
+  import { mountHero } from '../scripts/heroes/engine';
+  import { spallationHero } from '../scripts/heroes/spallation';
+
+  const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
+  if (canvas) mountHero(canvas, spallationHero);
+</script>

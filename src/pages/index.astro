@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+---
+
+<Base path="/">
+  <main>
+    <Hero />
+
+    <p class="lead">
+      hi, luke here. tp -&gt; sg -&gt; nj. on a 2 year gap to serve the military, incoming davis
+      scholar @ princeton (physics).
+    </p>
+
+    <p class="label">now:</p>
+    <ul class="now">
+      <li>
+        mortar commander in 3rd battalion singapore guards, a heliborne light infantry unit
+      </li>
+      <li>
+        building where compute meets the grid. <span class="muted">still stealth, more soon.</span>
+      </li>
+    </ul>
+
+    <p class="closing">the difficult we do right away, the impossible takes slightly longer</p>
+  </main>
+</Base>
+
+<style>
+  /* more separation between the intro and the now section */
+  .lead {
+    margin-bottom: 3.2rem;
+  }
+  .now {
+    margin: 0;
+  }
+  .now li {
+    position: relative;
+    padding-left: 1.1rem;
+    margin-bottom: 0.7rem;
+    color: var(--ink);
+  }
+  .now li:last-child {
+    margin-bottom: 0;
+  }
+  .now li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.9;
+  }
+  .closing {
+    font-style: italic;
+    color: var(--ink);
+    margin: 3.6rem 0 0;
+  }
+</style>

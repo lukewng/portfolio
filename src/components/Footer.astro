@@ -1,0 +1,56 @@
+---
+// Footer.astro — contact row, middot-separated, on every page. External links
+// open in a new tab.
+const links = [
+  { label: 'email', href: 'mailto:lukewanghy@gmail.com' },
+  { label: 'linkedin', href: 'https://www.linkedin.com/in/lukewng/' },
+  { label: 'github', href: 'https://github.com/lukewng' },
+  { label: 'x', href: 'https://x.com/lukewng_' },
+];
+---
+
+<footer class="site-footer">
+  {
+    links.map((l, i) => (
+      <>
+        {i > 0 && (
+          <span class="dot" aria-hidden="true">
+            ·
+          </span>
+        )}
+        <a
+          href={l.href}
+          target={l.href.startsWith('http') ? '_blank' : undefined}
+          rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+        >
+          {l.label}
+        </a>
+      </>
+    ))
+  }
+</footer>
+
+<style>
+  .site-footer {
+    max-width: var(--maxw);
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.3rem 16px 3.2rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .site-footer a {
+    border-bottom: none;
+    color: var(--muted);
+  }
+  .site-footer a:hover {
+    color: var(--accent);
+  }
+  .dot {
+    margin: 0 0.5rem;
+    color: var(--rule);
+  }
+</style>

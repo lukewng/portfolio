@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Copy is exact. Entries render as: name (serif) with year right-aligned (mono),
+// description on the next line, and an optional credential line in muted.
+const research = [
+  {
+    name: 'dymon asia, china absolute return bond fund',
+    year: '2025',
+    desc: 'residual seasonality models for nfp/pce; shipped bloomberg api macro dashboard',
+  },
+  {
+    name: 'centre for quantum technologies, cold ion group',
+    year: '2024–2025',
+    desc: 'autonomous b-field characterization for high-fidelity trapped-ion qubit state preparation',
+  },
+  {
+    name: 'a*star, institute of high performance computing',
+    year: '2024',
+    desc: 'benchmarked derivative-free optimizers for hybrid quantum-classical variational circuits',
+  },
+  {
+    name: 'nus, centre for ion beam applications',
+    year: '2023–2024',
+    desc: 'designed custom dielectric component for a singletron accelerator microscope',
+  },
+  {
+    name: "nus physics, head of department's office",
+    year: '2023',
+    desc: 'editor to the foundational capabilities report on nanomechanics 2023',
+  },
+];
+
+const projects = [
+  {
+    name: 'modular multi-media cherenkov detector',
+    year: '2025',
+    desc: 'proof of principle for a multi-media cherenkov particle detector',
+    cred: 'research with the european organization for nuclear research',
+  },
+  {
+    name: 'neutron spallation analysis',
+    year: '2024',
+    desc: 'analysis of neutron spallation of spherical target geometries',
+    cred: 'research with the european spallation source',
+  },
+  {
+    name: 'fusor',
+    year: '2023',
+    desc: 'built homemade fusion reactor from salvaged flanges, tungsten wire and a 35kv psu',
+    cred: 'shut down by school leadership',
+  },
+  {
+    name: 'cosmic rays',
+    year: '2023',
+    desc: 'quantifying atmospheric effects on cosmic ray propagation',
+    cred: 'gold award, british science association',
+  },
+  {
+    name: 'the ethnosprouts project',
+    year: '2023–2025',
+    desc: 'urban farming & vegetable donation initiative',
+    cred: 'fundraised 12 months of runway for local soup kitchen',
+  },
+];
+
+const awards = [
+  'uwc davis scholar (@ princeton)',
+  'usa math olympiad qualifier (250/300k)',
+  '#1 team & #7 individual @ physicsbowl',
+  'cern beamline for schools x2 finalist',
+];
+---
+
+<Base path="/prev" description="luke wang — research, projects and awards in physics.">
+  <main>
+    <p class="label">awards</p>
+    <ul class="awards">
+      {awards.map((a) => <li>{a}</li>)}
+    </ul>
+
+    <p class="label">research</p>
+    <ul class="entries">
+      {
+        research.map((e) => (
+          <li class="entry">
+            <div class="entry-head">
+              <span class="entry-name">{e.name}</span>
+              <span class="entry-year mono">{e.year}</span>
+            </div>
+            <p class="entry-desc">{e.desc}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="label">projects</p>
+    <ul class="entries">
+      {
+        projects.map((e) => (
+          <li class="entry">
+            <div class="entry-head">
+              <span class="entry-name">{e.name}</span>
+              <span class="entry-year mono">{e.year}</span>
+            </div>
+            <p class="entry-desc">{e.desc}</p>
+            <p class="entry-cred">{e.cred}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</Base>
+
+<style>
+  /* mono section kickers — smaller, with extra separation between sections */
+  main .label {
+    font-size: 0.56rem;
+    margin: 2.9rem 0 0.9rem;
+  }
+  main .label:first-of-type {
+    margin-top: 1.2rem;
+  }
+  .entries {
+    margin: 0 0 0.6rem;
+  }
+  .entry {
+    margin-bottom: 1.2rem;
+  }
+  .entry:last-child {
+    margin-bottom: 0;
+  }
+  .entry-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .entry-name {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .entry-year {
+    flex-shrink: 0;
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .entry-desc {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .entry-cred {
+    margin: 0.1rem 0 0;
+    color: var(--muted);
+    font-size: 0.74rem;
+  }
+  .awards {
+    margin: 0;
+  }
+  /* inter-award spacing ~50% larger than the plain line gap */
+  .awards li {
+    color: var(--ink);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    margin-bottom: 0.6rem;
+  }
+  .awards li:last-child {
+    margin-bottom: 0;
+  }
+  /* breathing room below whichever section ends the page */
+  .entries:last-of-type {
+    margin-bottom: 3.2rem;
+  }
+</style>

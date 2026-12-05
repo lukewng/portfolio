@@ -1,0 +1,105 @@
+---
+// Base.astro — shared document shell: fonts, meta, OG/Twitter tags, nav, footer.
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Background from '../components/Background.astro';
+
+interface Props {
+  /** path like "/prev" — marks the active nav tab + canonical/og url */
+  path?: string;
+  /** per-page meta description */
+  description?: string;
+}
+
+const {
+  path = '/',
+  description = 'luke wang. incoming davis scholar at princeton (physics), on a 2-year gap serving in the singapore guards. compute meets the grid.',
+} = Astro.props;
+
+const site = 'https://lukewang.space';
+const canonical = site + path;
+const ogImageUrl = site + '/og.png';
+
+const navLinks = [
+  { label: 'main', href: '/' },
+  { label: 'prev', href: '/prev' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Luke Wang</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <!-- icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- open graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Luke Wang" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Luke Wang" />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- fonts: one serif, display=swap to protect LCP; mono is a system stack -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <Background />
+
+    <div class="page">
+      <nav class="topnav">
+        {
+          navLinks.map((l) => (
+            <a href={l.href} aria-current={l.href === path ? 'page' : undefined}>
+              {l.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <slot />
+
+      <Footer />
+    </div>
+
+    <style>
+      .topnav {
+        max-width: var(--maxw);
+        width: 100%;
+        margin: 0 auto;
+        padding: 1.4rem 16px 0;
+        display: flex;
+        gap: 1.6rem;
+        font-family: var(--mono);
+        font-size: 0.74rem;
+        letter-spacing: 0.06em;
+        flex-shrink: 0;
+      }
+      .topnav a {
+        border-bottom: none;
+        color: var(--muted);
+      }
+      .topnav a:hover {
+        color: var(--accent);
+      }
+      .topnav a[aria-current='page'] {
+        color: var(--accent);
+      }
+    </style>
+  </body>
+</html>
