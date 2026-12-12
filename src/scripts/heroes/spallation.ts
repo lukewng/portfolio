@@ -22,17 +22,19 @@
 import { type HeroEnv, type HeroFactory } from './engine';
 
 const RAMP = ' .:-=+*#%@';
-const GREEN = '74, 255, 140';
-const YELLOW = '236, 255, 74';
+// Geant4 drawByParticleID defaults: gamma green, neutron yellow, proton cyan
+const GREEN = '0, 255, 0'; // gamma
+const YELLOW = '255, 255, 0'; // neutron
+const CYAN = '0, 255, 255'; // proton
 const BLUE = '58, 180, 255';
 const INK = '232, 230, 225';
 
 const N_PARTICLES = 220; // spallation-product pool (bursts are modest now)
 const NEUTRON_INTERVAL = 2.0; // seconds between neutron shots
 const BURST_N = 52; // products per impact (~a quarter of the old density)
-const NEUTRON_TAIL = 3.2; // incoming neutron streak length in cells (20% of the old 16)
+const NEUTRON_TAIL = 3.2; // incoming proton streak length in cells (20% of the old 16)
 
-type Col = 'g' | 'y' | 'b';
+type Col = 'g' | 'y' | 'c' | 'b';
 
 interface Particle {
   active: boolean;
@@ -65,6 +67,7 @@ function spallCol(): Col {
   const r = rnd();
   if (r < 0.4) return 'g';
   if (r < 0.78) return 'y';
+  if (r < 0.89) return 'c';
   return 'b';
 }
 
@@ -83,6 +86,7 @@ export const spallationHero: HeroFactory = () => {
   let ig = new Float32Array(0);
   let iy = new Float32Array(0);
   let ib = new Float32Array(0);
+  let ic = new Float32Array(0);
   let ik = new Float32Array(0);
 
   let paused = false;
@@ -138,6 +142,7 @@ export const spallationHero: HeroFactory = () => {
     ig = new Float32Array(cols * rows);
     iy = new Float32Array(cols * rows);
     ib = new Float32Array(cols * rows);
+    ic = new Float32Array(cols * rows);
     ik = new Float32Array(cols * rows);
     if (parts.length === 0) {
       for (let i = 0; i < N_PARTICLES; i++) {
@@ -153,7 +158,7 @@ export const spallationHero: HeroFactory = () => {
   }
 
   function buf(c: Col) {
-    return c === 'g' ? ig : c === 'y' ? iy : ib;
+    return c === 'g' ? ig : c === 'y' ? iy : c === 'c' ? ic : ib;
   }
 
   function dep(b: Float32Array, gx: number, gy: number, v: number) {
@@ -217,6 +222,7 @@ export const spallationHero: HeroFactory = () => {
       ig.fill(0);
       iy.fill(0);
       ib.fill(0);
+      ic.fill(0);
       ik.fill(0);
 
       const over = e.pointer.active;
@@ -248,7 +254,7 @@ export const spallationHero: HeroFactory = () => {
         nu.x += nu.dx * move;
         nu.y += nu.dy * move;
         nu.dist -= move;
-        depLine(ik, nu.x - nu.dx * NEUTRON_TAIL, nu.y - nu.dy * NEUTRON_TAIL * 0.9, nu.x, nu.y, 1.0);
+        depLine(ic, nu.x - nu.dx * NEUTRON_TAIL, nu.y - nu.dy * NEUTRON_TAIL * 0.9, nu.x, nu.y, 1.0);
         if (nu.dist <= tR) {
           nu.active = false;
           burst(BURST_N);
@@ -282,8 +288,9 @@ export const spallationHero: HeroFactory = () => {
           const g = ig[i];
           const y = iy[i];
           const bl = ib[i];
+          const cy_ = ic[i];
           const k = ik[i];
-          const total = g + y + bl + k;
+          const total = g + y + bl + cy_ + k;
           if (total < 0.08) continue;
           let gi = Math.floor(total * (RAMP.length - 1) * 0.9);
           if (gi <= 0) continue;
@@ -302,6 +309,10 @@ export const spallationHero: HeroFactory = () => {
           if (bl > max) {
             max = bl;
             rgb = BLUE;
+          }
+          if (cy_ > max) {
+            max = cy_;
+            rgb = CYAN;
           }
           const a = Math.min(0.95, 0.26 + total * 0.5);
           ctx.fillStyle = `rgba(${rgb}, ${a})`;
