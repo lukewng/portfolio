@@ -18,8 +18,8 @@ import Hero from '../components/Hero.astro';
         mortar commander in 3rd battalion singapore guards, a heliborne light infantry unit
       </li>
       <li>
-        building <a href="https://www.ballastgrid.com" target="_blank" rel="noopener">ballast</a>, the
-      new <a href="https://www.ballastgrid.com/thesis" target="_blank" rel="noopener">standard</a> for
+        building <a class="link-accent" href="https://www.ballastgrid.com" target="_blank" rel="noopener">ballast</a>, the
+      new <a class="link-plain" href="https://www.ballastgrid.com/thesis" target="_blank" rel="noopener">standard</a> for
       power diligence on data center sites
       </li>
       <li>
@@ -58,6 +58,14 @@ import Hero from '../components/Hero.astro';
     border-radius: 50%;
     background: var(--accent);
     opacity: 0.9;
+  }
+  /* ballast: orange underline, matching the bullet dots */
+  .link-accent {
+    border-bottom-color: var(--accent);
+  }
+  /* standard: no underline */
+  .link-plain {
+    border-bottom: none;
   }
   .closing {
     font-style: italic;
