@@ -126,9 +126,17 @@ export function mountHero(canvas: HTMLCanvasElement, factory: HeroFactory): () =
   }
 
   // --- observers & listeners ---------------------------------------------
+  // Resizing the backing store wipes the canvas, so repaint straight away
+  // rather than waiting for the next animation tick (which may be throttled
+  // or paused), otherwise the art can sit blank.
+  function paintNow() {
+    ctx!.clearRect(0, 0, env.width, env.height);
+    sketch.draw(ctx!, env, reducedMotion ? 2 : t, 0);
+  }
+
   const ro = new ResizeObserver(() => {
     resize();
-    if (reducedMotion) renderStaticFrame();
+    paintNow();
   });
   ro.observe(canvas);
 
@@ -177,10 +185,25 @@ export function mountHero(canvas: HTMLCanvasElement, factory: HeroFactory): () =
   const mo = new MutationObserver(onThemeChange);
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  // If the browser's GPU process resets (driver hiccup, sleep/wake, long
+  // session), the 2D context is lost and the canvas goes blank. Stop on loss,
+  // then rebuild the backing store and resume as soon as it is restored.
+  function onContextLost(e: Event) {
+    e.preventDefault(); // ask the browser to restore the context
+    stop();
+  }
+  function onContextRestored() {
+    resize();
+    paintNow();
+    if (document.visibilityState === 'visible') start();
+  }
+  canvas.addEventListener('contextlost', onContextLost);
+  canvas.addEventListener('contextrestored', onContextRestored);
+
   // --- boot ---------------------------------------------------------------
   resize();
-  if (reducedMotion) renderStaticFrame();
-  else start();
+  paintNow(); // first frame immediately, before any animation tick
+  if (!reducedMotion) start();
 
   return () => {
     stop();
@@ -192,6 +215,8 @@ export function mountHero(canvas: HTMLCanvasElement, factory: HeroFactory): () =
     canvas.removeEventListener('pointermove', onMove);
     canvas.removeEventListener('pointerleave', onLeave);
     canvas.removeEventListener('pointerdown', onClick);
+    canvas.removeEventListener('contextlost', onContextLost);
+    canvas.removeEventListener('contextrestored', onContextRestored);
   };
 }
 
