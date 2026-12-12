@@ -30,6 +30,7 @@ const INK = '232, 230, 225';
 const N_PARTICLES = 220; // spallation-product pool (bursts are modest now)
 const NEUTRON_INTERVAL = 2.0; // seconds between neutron shots
 const BURST_N = 52; // products per impact (~a quarter of the old density)
+const NEUTRON_TAIL = 3.2; // incoming neutron streak length in cells (20% of the old 16)
 
 type Col = 'g' | 'y' | 'b';
 
@@ -247,7 +248,7 @@ export const spallationHero: HeroFactory = () => {
         nu.x += nu.dx * move;
         nu.y += nu.dy * move;
         nu.dist -= move;
-        depLine(ik, nu.x - nu.dx * 16, nu.y - nu.dy * 16 * 0.9, nu.x, nu.y, 1.0);
+        depLine(ik, nu.x - nu.dx * NEUTRON_TAIL, nu.y - nu.dy * NEUTRON_TAIL * 0.9, nu.x, nu.y, 1.0);
         if (nu.dist <= tR) {
           nu.active = false;
           burst(BURST_N);

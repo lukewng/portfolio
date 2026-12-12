@@ -59,9 +59,13 @@ import Hero from '../components/Hero.astro';
     background: var(--accent);
     opacity: 0.9;
   }
-  /* ballast: orange underline, matching the bullet dots */
+  /* ballast: gray, no underline, orange on hover */
   .link-accent {
-    border-bottom-color: var(--accent);
+    color: var(--muted);
+    border-bottom: none;
+  }
+  .link-accent:hover {
+    color: var(--accent);
   }
   /* standard: no underline */
   .link-plain {
