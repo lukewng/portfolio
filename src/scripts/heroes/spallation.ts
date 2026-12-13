@@ -32,7 +32,9 @@ const INK = '232, 230, 225';
 const N_PARTICLES = 220; // spallation-product pool (bursts are modest now)
 const NEUTRON_INTERVAL = 2.0; // seconds between neutron shots
 const BURST_N = 52; // products per impact (~a quarter of the old density)
-const NEUTRON_TAIL = 3.2; // incoming proton streak length in cells (20% of the old 16)
+// incoming proton beam: shoots from the source to the sphere, then fades
+const BEAM_GROW = 0.12; // seconds for the beam to reach the sphere
+const BEAM_FADE = 0.3; // seconds the beam takes to fade after impact
 
 type Col = 'g' | 'y' | 'c' | 'b';
 
@@ -55,6 +57,8 @@ interface Neutron {
   dy: number;
   dist: number;
   speed: number;
+  age: number;
+  hit: boolean;
 }
 
 let seed = 91711;
@@ -127,7 +131,9 @@ export const spallationHero: HeroFactory = () => {
     nu.dx = dxp / dd;
     nu.dy = dyp / dd;
     nu.dist = dd;
-    nu.speed = maxR / 0.7;
+    nu.speed = 0;
+    nu.age = 0;
+    nu.hit = false;
   }
 
   function layout(e: HeroEnv) {
@@ -149,7 +155,7 @@ export const spallationHero: HeroFactory = () => {
         parts.push({ active: false, ang: 0, r: 0, speed: 0, life: 0, maxLife: 0, col: 'g', trail: 3 });
       }
       for (let i = 0; i < 3; i++) {
-        neutrons.push({ active: false, x: 0, y: 0, dx: 0, dy: 0, dist: 0, speed: 0 });
+        neutrons.push({ active: false, x: 0, y: 0, dx: 0, dy: 0, dist: 0, speed: 0, age: 0, hit: false });
       }
       // seed a burst so the first (and reduced-motion) frame is alive
       burst(BURST_N);
@@ -247,18 +253,23 @@ export const spallationHero: HeroFactory = () => {
       // faint aiming beam showing where the next neutron will come from
       if (over) depLine(ik, pgx, pgy, cx, cy, 0.35);
 
-      // move the neutron; burst on impact
+      // proton beam: a brief flash from the source to the sphere; burst on impact
       for (const nu of neutrons) {
         if (!nu.active) continue;
-        const move = nu.speed * step;
-        nu.x += nu.dx * move;
-        nu.y += nu.dy * move;
-        nu.dist -= move;
-        depLine(ic, nu.x - nu.dx * NEUTRON_TAIL, nu.y - nu.dy * NEUTRON_TAIL * 0.9, nu.x, nu.y, 1.0);
-        if (nu.dist <= tR) {
-          nu.active = false;
+        nu.age += step;
+        const span = Math.max(0, nu.dist - tR); // source -> sphere surface
+        const reach = span * Math.min(1, nu.age / BEAM_GROW);
+        if (!nu.hit && nu.age >= BEAM_GROW) {
+          nu.hit = true;
           burst(BURST_N);
         }
+        const fade = nu.hit ? 1 - (nu.age - BEAM_GROW) / BEAM_FADE : 1;
+        if (fade <= 0) {
+          nu.active = false;
+          continue;
+        }
+        // draw head (brightest) back to the source
+        depLine(ic, nu.x + nu.dx * reach, nu.y + nu.dy * reach * 0.9, nu.x, nu.y, 1.0 * fade);
       }
 
       // --- integrate + draw spallation products ----------------------------
