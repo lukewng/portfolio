@@ -3,6 +3,7 @@
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Background from '../components/Background.astro';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   /** path like "/prev" — marks the active nav tab + canonical/og url */
@@ -57,6 +58,9 @@ const navLinks = [
       href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Vercel Web Analytics: privacy-friendly pageviews, no cookies -->
+    <Analytics />
   </head>
   <body>
     <Background />
