@@ -4,7 +4,7 @@ import Hero from '../components/Hero.astro';
 ---
 
 <Base path="/">
-  <main>
+  <main class="home">
     <Hero />
 
     <p class="lead">
@@ -32,9 +32,15 @@ import Hero from '../components/Hero.astro';
 </Base>
 
 <style>
-  /* more separation between the intro and the now section */
+  /* fit-to-viewport: main is a column; the hero (flex: 1) absorbs whatever
+     height the text leaves, so the whole page fits one screen */
+  .home {
+    display: flex;
+    flex-direction: column;
+  }
+  /* separation between the intro and the now section */
   .lead {
-    margin-bottom: 3.2rem;
+    margin-bottom: clamp(1.2rem, 3.5vh, 2.6rem);
   }
   .now {
     margin: 0;
@@ -74,6 +80,6 @@ import Hero from '../components/Hero.astro';
   .closing {
     font-style: italic;
     color: var(--ink);
-    margin: 3.6rem 0 0;
+    margin: clamp(1.2rem, 4vh, 3rem) 0 0;
   }
 </style>

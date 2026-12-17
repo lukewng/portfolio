@@ -12,12 +12,20 @@
 
 <style>
   .hero {
-    margin: 0.2rem 0 2.4rem;
+    margin: 0.2rem 0 clamp(0.8rem, 2.5vh, 2rem);
+    /* fill the height left over by the text, down to a floor; never taller
+       than the old full-width 2:1 box */
+    flex: 1 1 0;
+    min-height: 150px;
+    max-height: calc(min(var(--maxw), 100vw) / 2 - 16px);
+    display: flex;
+    justify-content: center;
   }
   .hero-frame {
     position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 8;
+    height: 100%;
+    aspect-ratio: 2 / 1;
+    max-width: 100%;
     /* feather the edges so the scene dissolves into the page */
     -webkit-mask-image: radial-gradient(130% 125% at 50% 50%, #000 64%, transparent 100%);
     mask-image: radial-gradient(130% 125% at 50% 50%, #000 64%, transparent 100%);
@@ -34,6 +42,9 @@
     cursor: crosshair;
   }
   @media (max-width: 480px) {
+    .hero {
+      max-height: calc(100vw - 32px);
+    }
     .hero-frame {
       aspect-ratio: 1 / 1;
     }
