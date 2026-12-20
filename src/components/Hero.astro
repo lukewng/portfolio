@@ -42,8 +42,13 @@
     cursor: crosshair;
   }
   @media (max-width: 480px) {
+    /* on phones the text alone is taller than the screen, so the flex
+       "leftover height" collapses to the 150px floor and the ASCII becomes a
+       tiny blob. Give the art a fixed full-column square instead. */
     .hero {
-      max-height: calc(100vw - 32px);
+      flex: none;
+      height: calc(100vw - 32px);
+      max-height: none;
     }
     .hero-frame {
       aspect-ratio: 1 / 1;

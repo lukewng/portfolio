@@ -73,9 +73,11 @@ export function mountHero(canvas: HTMLCanvasElement, factory: HeroFactory): () =
   // --- sizing -------------------------------------------------------------
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    // Cap DPR at 2: beyond that the extra pixels cost fill-rate for no visible
-    // gain on these mostly-vector scenes.
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap DPR at 2 on large canvases (fill-rate). Small phone-sized canvases
+    // get up to 3x so the tiny 6px glyphs stay crisp on 3x screens instead of
+    // being upscaled and blurred.
+    const rawDpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(rawDpr, rect.width < 600 ? 3 : 2);
     // Clamp to a sane ceiling: a defensive guard against any layout feedback
     // loop ever handing us a runaway size and exhausting the GPU/renderer.
     env.width = Math.min(2400, Math.max(1, Math.round(rect.width)));
